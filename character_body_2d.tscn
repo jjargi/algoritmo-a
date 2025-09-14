@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3 uid="uid://tgtbudy21fk1"]
+
+[ext_resource type="Texture2D" uid="uid://dxncm8t3srbmw" path="res://boar_SE_idle_5.png" id="1_f50pn"]
+[ext_resource type="Script" uid="uid://dbhntd4lyhris" path="res://character_body_2d.cpp" id="1_ij6vw"]
+
+[node name="CharacterBody2D" type="CharacterBody2D"]
+script = ExtResource("1_ij6vw")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_f50pn")
