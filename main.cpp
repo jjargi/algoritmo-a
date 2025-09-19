@@ -9,7 +9,6 @@
 #include <Godot/classes/resource_loader.hpp>
 #include <Godot/classes/packed_scene.hpp>
 #include <Godot/classes/tile_map_layer.hpp>
-#include <Godot/classes/a_star2d.hpp>
 #include "NestedExtension.hpp"
 // Namespaces
 using namespace godot;
@@ -70,46 +69,6 @@ void OnReady(Caller* instance)
 	}
 }
 
-void BuildAStarGrid(Caller* instance)
-{
-	if (!_tileMapLayer) return;
-
-	_astar = memnew(AStar2D);
-
-	// Obtener los límites del tilemap
-	Rect2i usedRect = _tileMapLayer->get_used_rect();
-
-	// Agregar todos los puntos válidos al A*
-	for (int y = usedRect.position.y; y < usedRect.position.y + usedRect.size.y; y++) {
-		for (int x = usedRect.position.x; x < usedRect.position.x + usedRect.size.x; x++) {
-			Vector2i cellPos(x, y);
-
-			// Verificar si la celda es transitable (puedes ajustar esta condición)
-			if (_tileMapLayer->get_cell_source_id(cellPos) != -1) {
-				int pointId = _astar->get_available_point_id();
-				_astar->add_point(pointId, Vector2(x, y));
-
-				// Conectar con celdas adyacentes
-				Vector2i neighbors[] = {
-					Vector2i(x - 1, y), // izquierda
-					Vector2i(x + 1, y), // derecha
-					Vector2i(x, y - 1), // arriba
-					Vector2i(x, y + 1)  // abajo
-				};
-
-				for (int i = 0; i < 4; i++) {
-					Vector2i neighborPos = neighbors[i];
-					if (_tileMapLayer->get_cell_source_id(neighborPos) != -1) {
-						int neighborId = _astar->get_closest_point(Vector2(neighborPos.x, neighborPos.y));
-						if (neighborId != -1 && _astar->has_point(neighborId)) {
-							_astar->connect_points(pointId, neighborId);
-						}
-					}
-				}
-			}
-		}
-	}
-}
 
 
 void DelayedSetup(Caller* instance)
@@ -121,7 +80,8 @@ void DelayedSetup(Caller* instance)
 	}
 
 	Output("✅ Layer encontrado, construyendo grid A*");
-	BuildAStarGrid(instance);
+	//BuildAStarGrid(instance);
+	_astar = _nestedExtension->BuildAStarGrid(_tileMapLayer);
 
 	if (!_players) {
 		_players = memnew(Array);

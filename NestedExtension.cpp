@@ -52,6 +52,51 @@ void NestedExtension::IniciarMovimientoPorCamino(CharacterBody2D* playerVar, con
 		}
 	}
 }
+AStar2D* NestedExtension::BuildAStarGrid(TileMapLayer* tile_map) {
+	if (!tile_map) {
+		Output("❌ TileMapLayer no válido en BuildAStarGrid");
+		return nullptr;
+	}
+
+	AStar2D* astar = memnew(AStar2D);
+
+	// Obtener los límites del tilemap
+	Rect2i usedRect = tile_map->get_used_rect();
+
+	// Agregar todos los puntos válidos al A*
+	for (int y = usedRect.position.y; y < usedRect.position.y + usedRect.size.y; y++) {
+		for (int x = usedRect.position.x; x < usedRect.position.x + usedRect.size.x; x++) {
+			Vector2i cellPos(x, y);
+
+			// Verificar si la celda es transitable
+			if (tile_map->get_cell_source_id(cellPos) != -1) {
+				int pointId = astar->get_available_point_id();
+				astar->add_point(pointId, Vector2(x, y));
+
+				// Conectar con vecinos
+				Vector2i neighbors[] = {
+					Vector2i(x - 1, y),
+					Vector2i(x + 1, y),
+					Vector2i(x, y - 1),
+					Vector2i(x, y + 1)
+				};
+
+				for (int i = 0; i < 4; i++) {
+					Vector2i neighborPos = neighbors[i];
+					if (tile_map->get_cell_source_id(neighborPos) != -1) {
+						int neighborId = astar->get_closest_point(Vector2(neighborPos.x, neighborPos.y));
+						if (neighborId != -1 && astar->has_point(neighborId)) {
+							astar->connect_points(pointId, neighborId);
+						}
+					}
+				}
+			}
+		}
+	}
+
+	Output("✅ Grid A* construido en NestedExtension");
+	return astar;
+}
 
 // Register/Unregister
 void RegisterNestedExtension() {
